@@ -1,0 +1,15 @@
+{
+  "pretrain": {
+    "fineweb":    {"registry": "fineweb",    "num_shards": 4},
+    "finemath":   {"registry": "finemath",   "num_shards": 4},
+    "codeparrot": {"registry": "codeparrot", "num_shards": 4}
+  },
+  "sft": {
+    "gsm8k": {"registry": "gsm8k"},
+    "mbpp": {"registry": "mbpp"},
+    "tinygsm": {"registry": "tinygsm", "max_docs": 21000},
+    "smoltalk": {"registry": "smoltalk", "max_docs": 46000},
+    "metamathqa": {"registry": "metamathqa", "max_docs": 40000},
+    "magicoder":  {"registry": "magicoder",  "max_docs": 20000}
+  }
+}
