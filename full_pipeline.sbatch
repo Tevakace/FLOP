@@ -50,6 +50,8 @@ TAG="${TAG:-d${DEPTH}_mc_${JOB}}"   # unique per job, so checkpoints are never o
 SFT_TAG="${SFT_TAG:-${TAG}_sft}"    # output tag of the SFT stage (as in runs/baseline.sh)
 REAL_DIR="/scratch/$USER/nanochat"
 SMOKE_DIR="/scratch/$USER/nanochat_smoke_${JOB}"
+LOG_DIR="logs/${JOB}"
+RES_DIR="results/${JOB}"
 # -----------------------------------------------------------------------------
 
 log()  { echo; echo "=== [$(date '+%F %T')] $* ==="; }
@@ -61,7 +63,16 @@ fail() {
 }
 
 cd "${SLURM_SUBMIT_DIR:-$PWD}"
-mkdir -p logs results
+mkdir -p logs results "$LOG_DIR" "$RES_DIR"
+
+# Slurm creates logs/<jobname>_<jobid>.out before this script starts and cannot create the job
+# folder itself, so move that file into the job folder when the script ends (also after a failure).
+move_slurm_log() {
+    local f="logs/${SLURM_JOB_NAME:-full_pipeline}_${JOB}.out"
+    if [ -f "$f" ]; then mv "$f" "$LOG_DIR/slurm.out" || true; fi
+}
+trap move_slurm_log EXIT
+
 source .venv/bin/activate
 
 log "Job $JOB on $(hostname) | tag=$TAG | mixture=$MIXTURE | iters=$NUM_ITERS"
@@ -95,7 +106,7 @@ if [[ "$MIXTURE" == *.json ]]; then
     echo
 fi
 PRETRAIN_TOKENS=$(( NUM_ITERS * BATCH_SIZE * 1024 ))
-BUDGET_TXT="logs/budget_${JOB}.txt"
+BUDGET_TXT="$LOG_DIR/budget.txt"
 python -m scripts.plan_budget --depth "$DEPTH" --pretrain-tokens "$PRETRAIN_TOKENS" \
     --sft-steps "$SFT_ITERS" --sft-batch-size "$BATCH_SIZE" | tee "$BUDGET_TXT"
 grep -q "within budget" "$BUDGET_TXT" || fail "plan_budget does not say 'within budget' (see $BUDGET_TXT)"
@@ -106,7 +117,7 @@ log "GATE 3/3: smoke test, isolated in $SMOKE_DIR (your real data and checkpoint
 # the smoke test trains its OWN tiny tokenizer (8K vocab) and data there, which must never
 # overwrite the real 32K tokenizer. It also runs "uv sync --extra gpu", so it needs network access.
 mkdir -p "$SMOKE_DIR"
-SMOKE_LOG="logs/smoke_${JOB}.log"
+SMOKE_LOG="$LOG_DIR/smoke.log"
 
 set +e
 (
@@ -175,11 +186,11 @@ torchrun --standalone --nproc_per_node="$NGPU" -m scripts.chat_sft -- \
 
 log "STEP 5/6: evaluation on the validation suite"
 python -m scripts.evaluate --model "sft:$SFT_TAG" \
-    --output "results/${SFT_TAG}.json" \
-    --save-outputs "results/${SFT_TAG}_outputs.jsonl" | tee "results/${SFT_TAG}_eval.txt"
+    --output "$RES_DIR/eval.json" \
+    --save-outputs "$RES_DIR/outputs.jsonl" | tee "$RES_DIR/eval.txt"
 
 log "STEP 6/6: summary"
-grep -E "family|FINAL SCORE|C_pretrain|C_SFT|C_total|status" "results/${SFT_TAG}_eval.txt" || true
+grep -E "family|FINAL SCORE|C_pretrain|C_SFT|C_total|status" "$RES_DIR/eval.txt" || true
 echo
-echo "Base tag: $TAG | SFT tag: $SFT_TAG | results: results/${SFT_TAG}.json | raw outputs: results/${SFT_TAG}_outputs.jsonl"
+echo "Base tag: $TAG | SFT tag: $SFT_TAG | results: $RES_DIR/ | logs: $LOG_DIR/"
 echo "Done."
