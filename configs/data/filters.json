@@ -1,0 +1,16 @@
+{
+  "comment": "Filter experiments: fineweb variants + the baseline's SFT sources",
+  "pretrain": {
+    "fineweb":      {"registry": "fineweb", "num_shards": 4},
+    "web_language": {"registry": "fineweb", "num_shards": 8, "filter": "my_filters:web_language", "notes": "lang>=0.9, 200-20000 tokens"},
+    "web_edu_1":     {"registry": "fineweb", "num_shards": 8, "filter": "my_filters:web_edu_1", "data_flops": 9.376e17, "notes": "fineweb-edu-classifier score>=1"},
+    "web_edu_1_5":     {"registry": "fineweb", "num_shards": 8, "filter": "my_filters:web_edu_1_5", "data_flops": 9.376e17, "notes": "fineweb-edu-classifier score>=1.5"},
+    "web_edu_2":     {"registry": "fineweb", "num_shards": 8, "filter": "my_filters:web_edu_2", "data_flops": 9.376e17, "notes": "fineweb-edu-classifier score>=2"}
+  },
+  "sft": {
+    "gsm8k":    {"registry": "gsm8k"},
+    "mbpp":     {"registry": "mbpp"},
+    "tinygsm":  {"registry": "tinygsm", "max_docs": 21000},
+    "smoltalk": {"registry": "smoltalk", "max_docs": 46000}
+  }
+}

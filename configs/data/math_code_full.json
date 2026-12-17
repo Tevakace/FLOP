@@ -1,0 +1,15 @@
+{
+  "pretrain": {
+    "fineweb":    {"registry": "fineweb",    "num_shards": 4},
+    "finemath":   {"registry": "finemath",   "num_shards": 4},
+    "codeparrot": {"registry": "codeparrot", "num_shards": 4}
+  },
+  "sft": {
+    "gsm8k": {"registry": "gsm8k"},
+    "mbpp": {"registry": "mbpp"},
+    "tinygsm_full": {"registry": "tinygsm"},
+    "smoltalk_full": {"registry": "smoltalk"},
+    "metamathqa_full": {"registry": "metamathqa"},
+    "magicoder_full": {"registry": "magicoder"}
+  }
+}

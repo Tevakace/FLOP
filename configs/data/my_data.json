@@ -1,0 +1,21 @@
+{
+  "comment": "An EXAMPLE of a domain-targeted data recipe (not tuned!). Use with configs/mixtures/example_math_code.json.",
+  "pretrain": {
+    "fineweb": {"registry": "fineweb", "num_shards": 4},
+    "finemath": {"registry": "finemath", "num_shards": 5},
+    "codeparrot": {"registry": "codeparrot", "num_shards": 4},
+    "web_language": {"registry": "fineweb", "num_shards": 8, "filter": "my_filters:web_language", "notes": "lang>=0.9, 200-200000 tokens"},
+    "web_edu2": {"registry": "fineweb", "num_shards": 8, "filter": "my_filters:edu_2",
+             "data_flops": 3e17, "notes": "fineweb-edu-classifier score>=2"},
+    "web_edu3": {"registry": "fineweb", "num_shards": 8, "filter": "my_filters:edu_3",
+             "data_flops": 3e17, "notes": "fineweb-edu-classifier score>=3"}
+
+  },
+  "sft": {
+    "gsm8k": {"registry": "gsm8k"},
+    "mbpp": {"registry": "mbpp"},
+    "metamathqa": {"registry": "metamathqa"},
+    "tinygsm": {"registry": "tinygsm", "max_docs": 200000},
+    "smoltalk": {"registry": "smoltalk", "max_docs": 23000}
+  }
+}
