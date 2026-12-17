@@ -8,9 +8,11 @@
     "web_edu_2":     {"registry": "fineweb", "num_shards": 8, "filter": "my_filters:web_edu_2", "data_flops": 9.376e17, "notes": "fineweb-edu-classifier score>=2"}
   },
   "sft": {
-    "gsm8k":    {"registry": "gsm8k"},
-    "mbpp":     {"registry": "mbpp"},
-    "tinygsm":  {"registry": "tinygsm", "max_docs": 21000},
-    "smoltalk": {"registry": "smoltalk", "max_docs": 46000}
+    "gsm8k":           {"registry": "gsm8k"},
+    "mbpp":            {"registry": "mbpp"},
+    "tinygsm_full":    {"registry": "tinygsm"},
+    "metamathqa_full": {"registry": "metamathqa"},
+    "magicoder_full":  {"registry": "magicoder"},
+    "smoltalk_full":   {"registry": "smoltalk"}
   }
 }
